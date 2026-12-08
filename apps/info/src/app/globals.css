@@ -1,0 +1,778 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #000000;
+  --fg: #f5f5f7;
+  --fg-muted: #a1a1a6;
+  --fg-dim: #6e6e73;
+  --hairline: rgba(255, 255, 255, 0.12);
+  --glass: rgba(255, 255, 255, 0.06);
+  --glass-hover: rgba(255, 255, 255, 0.13);
+  --accent: #a7c7ff;
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  color-scheme: dark;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--fg);
+  overflow-x: clip;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 600;
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+/* ==========================================================================
+   HEADER — tối giản, nổi nhẹ ở cạnh trên
+   ========================================================================== */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(18px, 3vw, 30px) clamp(20px, 5vw, 56px);
+  pointer-events: none;
+}
+
+.site-header a {
+  pointer-events: auto;
+}
+
+.brand {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: rgba(245, 245, 247, 0.92);
+  transition: opacity 0.25s ease;
+}
+
+.brand span {
+  color: var(--fg-muted);
+  font-weight: 500;
+}
+
+.brand:hover {
+  opacity: 0.72;
+}
+
+.header-link {
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: rgba(12, 12, 16, 0.48);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgba(245, 245, 247, 0.9);
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s var(--ease-apple);
+}
+
+.header-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   1 — HERO (WebGL silk shader + đại tự xuất hiện từng ký tự)
+   ========================================================================== */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(96px, 12vh, 140px) clamp(20px, 5vw, 56px) clamp(52px, 8vh, 88px);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background:
+    radial-gradient(62% 58% at 76% 26%, rgba(114, 152, 255, 0.34) 0%, rgba(168, 108, 255, 0.16) 40%, transparent 72%),
+    radial-gradient(45% 42% at 62% 48%, rgba(255, 165, 130, 0.16) 0%, transparent 70%),
+    radial-gradient(90% 80% at 20% 85%, rgba(22, 30, 56, 0.55) 0%, #000000 72%),
+    #000000;
+}
+
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 1.4s var(--ease-apple);
+}
+
+.hero-canvas.is-ready {
+  opacity: 1;
+}
+
+.hero-veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.04) 34%, rgba(0, 0, 0, 0.52) 82%, #000000 100%),
+    radial-gradient(70% 70% at 15% 85%, rgba(0, 0, 0, 0.65) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-inner {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3vh, 34px);
+  will-change: transform, opacity;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  border-top: 1px solid var(--hairline);
+  padding-top: 18px;
+  animation: fadeUp 1s var(--ease-apple) 0.55s both;
+}
+
+.hero-tagline {
+  margin: 0;
+  font-size: clamp(18px, 2.2vw, 28px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+
+.hero-role {
+  margin: 0;
+  font-size: clamp(13px, 1.1vw, 15px);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--fg-muted);
+}
+
+.hero-name {
+  margin: 0;
+  font-size: clamp(54px, 12.6vw, 186px);
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+  color: var(--fg);
+}
+
+.hero-name-visual {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.24em;
+  row-gap: 0.06em;
+}
+
+.hero-word {
+  display: inline-flex;
+  overflow: hidden;
+  padding: 0.08em 0.02em 0.12em;
+  margin: -0.08em -0.02em -0.12em;
+}
+
+.char {
+  display: inline-block;
+  animation: charRise 0.95s var(--ease-apple) both;
+}
+
+.c0 { animation-delay: 0.06s; }
+.c1 { animation-delay: 0.1s; }
+.c2 { animation-delay: 0.14s; }
+.c3 { animation-delay: 0.18s; }
+.c4 { animation-delay: 0.22s; }
+.c5 { animation-delay: 0.27s; }
+.c6 { animation-delay: 0.31s; }
+.c7 { animation-delay: 0.35s; }
+.c8 { animation-delay: 0.39s; }
+.c9 { animation-delay: 0.44s; }
+.c10 { animation-delay: 0.48s; }
+.c11 { animation-delay: 0.52s; }
+
+@keyframes charRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 108%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  width: 1px;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  pointer-events: none;
+  animation: fadeUp 1s var(--ease-apple) 1.1s both;
+}
+
+.scroll-cue span {
+  display: block;
+  width: 100%;
+  height: 55%;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.9));
+  animation: cueDrop 2.1s var(--ease-apple) infinite;
+}
+
+@keyframes cueDrop {
+  0% { transform: translateY(-100%); }
+  60%, 100% { transform: translateY(210%); }
+}
+
+/* ==========================================================================
+   2 — PARTICLE MORPH (sticky scroll, </> → chân dung → tan biến)
+   ========================================================================== */
+.morph {
+  position: relative;
+  height: 420svh;
+  background: #000000;
+}
+
+.morph-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.morph-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-apple);
+}
+
+.morph-stage.is-ready {
+  opacity: 1;
+}
+
+.morph-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.morph-static {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: clamp(24px, 10vw, 160px);
+  transition: opacity 0.8s var(--ease-apple);
+}
+
+.morph-static img {
+  height: min(74svh, 680px);
+  width: auto;
+  max-width: 82vw;
+  object-fit: contain;
+  opacity: 0.78;
+  filter: contrast(1.08) saturate(0.85);
+  mask-image: radial-gradient(65% 68% at 50% 48%, #000 45%, transparent 96%);
+  -webkit-mask-image: radial-gradient(65% 68% at 50% 48%, #000 45%, transparent 96%);
+}
+
+.morph.has-particles .morph-static {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.morph-words {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 5vw, 56px);
+  pointer-events: none;
+}
+
+.morph-word {
+  position: absolute;
+  left: clamp(20px, 5vw, 56px);
+  top: 50%;
+  margin: -0.55em 0 0;
+  font-size: clamp(46px, 8.8vw, 128px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--fg);
+  text-shadow: 0 12px 48px rgba(0, 0, 0, 0.85);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Trước khi JS kích hoạt, hiện từ đầu tiên để không bị trống */
+html:not(.has-motion) .morph-word.w0 {
+  opacity: 1;
+}
+
+.morph-steps {
+  position: absolute;
+  right: clamp(18px, 3vw, 40px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.morph-steps li {
+  width: 2px;
+  height: 36px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.morph-steps li span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: rgba(245, 245, 247, 0.9);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+
+/* ==========================================================================
+   3 — KỸ NĂNG 3D TUNNEL
+   ========================================================================== */
+.tunnel {
+  position: relative;
+  height: 380svh;
+  background: #000000;
+}
+
+.tunnel-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  perspective: 920px;
+  perspective-origin: 50% 50%;
+}
+
+.tunnel-glow {
+  position: absolute;
+  width: min(76vw, 760px);
+  height: min(76vw, 760px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(110, 148, 255, 0.16) 0%, rgba(164, 110, 255, 0.06) 42%, transparent 72%);
+  pointer-events: none;
+}
+
+.tunnel-title {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-size: clamp(13px, 1.2vw, 15px);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  will-change: transform, opacity;
+}
+
+.tunnel-list {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.tunnel-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  white-space: nowrap;
+  font-size: clamp(34px, 6.2vw, 88px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  opacity: 0;
+  will-change: transform, opacity, filter;
+}
+
+.t-solid {
+  color: var(--fg);
+}
+
+.t-glow {
+  background: linear-gradient(115deg, #ffffff 10%, #a9c7ff 52%, #d8b4fe 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.t-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.25px rgba(245, 245, 247, 0.72);
+}
+
+/* ==========================================================================
+   4 — OUTRO & FOOTER
+   ========================================================================== */
+.outro {
+  position: relative;
+  min-height: 92svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(80px, 12vh, 140px) clamp(20px, 5vw, 56px);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.outro-aura {
+  position: absolute;
+  inset: auto auto -18% 50%;
+  transform: translateX(-50%);
+  width: min(110vw, 1100px);
+  height: min(65vh, 560px);
+  z-index: -1;
+  background:
+    radial-gradient(50% 60% at 50% 60%, rgba(120, 158, 255, 0.22) 0%, rgba(178, 120, 255, 0.1) 42%, transparent 74%);
+  pointer-events: none;
+}
+
+.outro-title {
+  margin: 0 0 clamp(34px, 5vh, 56px);
+  font-size: clamp(46px, 9.2vw, 132px);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: var(--fg);
+}
+
+.outro-line {
+  display: inline-block;
+}
+
+.outro-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s var(--ease-apple);
+}
+
+.pill:hover {
+  background: var(--glass-hover);
+  border-color: rgba(255, 255, 255, 0.34);
+  transform: translateY(-2px);
+}
+
+.pill svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.pill-arrow {
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--fg-muted);
+  transition: transform 0.25s var(--ease-apple), color 0.25s ease;
+}
+
+.pill:hover .pill-arrow {
+  transform: translate(2px, -2px);
+  color: var(--fg);
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 24px clamp(20px, 5vw, 56px) 36px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.footer-mail a {
+  transition: color 0.2s ease;
+}
+
+.footer-mail a:hover {
+  color: var(--fg);
+}
+
+/* ==========================================================================
+   MOBILE REFINEMENTS
+   ========================================================================== */
+@media (max-width: 768px) {
+  .morph-static {
+    justify-content: center;
+    padding-right: 0;
+    align-items: flex-start;
+    padding-top: 12svh;
+  }
+
+  .morph-static img {
+    height: min(52svh, 420px);
+  }
+
+  .morph-word {
+    top: auto;
+    bottom: 11svh;
+    margin: 0;
+    left: 20px;
+    right: 20px;
+  }
+
+  .morph-steps {
+    right: 14px;
+    gap: 8px;
+  }
+
+  .morph-steps li {
+    height: 24px;
+  }
+}
+
+/* ==========================================================================
+   REDUCED MOTION & NO-JS / NO-WEBGL FALLBACKS
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .char,
+  .hero-meta,
+  .scroll-cue,
+  .scroll-cue span {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .scroll-cue {
+    display: none;
+  }
+
+  .morph {
+    height: auto;
+    min-height: 90svh;
+    padding: 80px 0;
+  }
+
+  .morph-sticky {
+    position: relative;
+    height: auto;
+    min-height: 70svh;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .morph-static {
+    position: relative;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .morph-words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    justify-content: center;
+  }
+
+  .morph-word {
+    position: static;
+    margin: 0;
+    opacity: 1 !important;
+    transform: none !important;
+    font-size: clamp(32px, 6vw, 64px);
+  }
+
+  .morph-steps {
+    display: none;
+  }
+
+  .tunnel {
+    height: auto;
+    padding: 96px clamp(20px, 5vw, 56px);
+  }
+
+  .tunnel-sticky {
+    position: relative;
+    height: auto;
+    perspective: none;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .tunnel-list {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px 28px;
+    max-width: 960px;
+  }
+
+  .tunnel-item {
+    position: static;
+    translate: none;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    font-size: clamp(24px, 4vw, 48px);
+  }
+}
+
+/* Không có JS (hoặc trước khi cuộn nếu tunnel chưa chạy): đảm bảo nội dung luôn đọc được nếu tắt JS */
+@media (scripting: none) {
+  .morph,
+  .tunnel {
+    height: auto;
+    padding: 80px 24px;
+  }
+  .morph-sticky,
+  .tunnel-sticky {
+    position: relative;
+    height: auto;
+  }
+  .morph-word,
+  .tunnel-item {
+    position: static;
+    translate: none;
+    opacity: 1;
+  }
+}

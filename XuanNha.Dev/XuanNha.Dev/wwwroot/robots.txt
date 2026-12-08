@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /Admin/
-Disallow: /api/
-
-Sitemap: https://xuannha.dev/sitemap.xml
