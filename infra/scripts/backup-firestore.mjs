@@ -5,7 +5,7 @@ import { gzipSync } from "node:zlib";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { cert, initializeApp } from "firebase-admin/app";
-import { getFirestore } from "firebase-admin/firestore";
+import { getFirestore, Timestamp } from "firebase-admin/firestore";
 
 const COLLECTIONS = [
   "users",
@@ -52,4 +52,21 @@ for (const old of files.slice(8)) {
   await unlink(path.join(outDir, old)).catch(() => {});
 }
 
-console.log(`Đã sao lưu Firestore thành công: ${file}`);
+// Dọn click_events quá 90 ngày (thay cho Firestore TTL vốn đòi gói trả phí Blaze)
+let pruned = 0;
+const nowTs = Timestamp.now();
+while (true) {
+  const expired = await db
+    .collection("click_events")
+    .where("expireAt", "<", nowTs)
+    .limit(400)
+    .get();
+  if (expired.empty) break;
+  const batch = db.batch();
+  expired.docs.forEach((doc) => batch.delete(doc.ref));
+  await batch.commit();
+  pruned += expired.size;
+  if (expired.size < 400) break;
+}
+
+console.log(`Đã sao lưu Firestore thành công: ${file} (đã dọn ${pruned} click_events > 90 ngày)`);

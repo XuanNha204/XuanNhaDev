@@ -18,7 +18,7 @@ su -s /bin/bash xuannha -c "
   cd '$APP_DIR'
   git fetch origin main --depth 1
   git reset --hard origin/main
-  npm ci --no-audit --no-fund
+  npm ci --include=dev --no-audit --no-fund
   npm run build:blog
 "
 
