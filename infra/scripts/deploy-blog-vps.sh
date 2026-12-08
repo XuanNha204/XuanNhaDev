@@ -12,13 +12,14 @@ fi
 su -s /bin/bash xuannha -c "
   set -Eeuo pipefail
   export PATH='/opt/node24/bin:/usr/bin:/bin'
-  set -a
-  source '$ENV_FILE'
-  set +a
+  export NODE_PATH='$APP_DIR/node_modules'
   cd '$APP_DIR'
   git fetch origin main --depth 1
   git reset --hard origin/main
   npm ci --include=dev --no-audit --no-fund
+  set -a
+  source '$ENV_FILE'
+  set +a
   npm run build:blog
 "
 
