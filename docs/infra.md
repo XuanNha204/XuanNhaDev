@@ -16,7 +16,7 @@
 | Dịch vụ | Chi tiết | Ghi chú |
 |---|---|---|
 | `info.xuannhadev.com` | Static export (`apps/info/out`) tại `/var/www/xuannhadev-info`, Nginx + Origin CA + mTLS AOP + SHA-256 CSP | Đang hoạt động |
-| `xuannhadev.com` | Next.js (`apps/blog`) chạy PM2 trên `127.0.0.1:3001` bởi user riêng `xuannha` (không phải `root`), Nginx reverse proxy + Origin CA + mTLS AOP | Đang hoạt động |
+| `xuannhadev.com` | Next.js (`apps/blog`) chạy `systemd` (`xuannhadev-blog.service`) trên `127.0.0.1:3001` bởi user riêng `xuannha` (không phải `root`), Nginx reverse proxy + Origin CA + mTLS AOP | Đang hoạt động |
 | `mywebapp.id.vn` | Docker: Caddy (8088) + Java backend + Postgres 17 (dự án xuannhashop) | Không đụng vào |
 | Site cũ & MongoDB | Đã tắt `xuannha-portfolio` và `mongod`; backup tại `/root/backups/xuannha-portfolio-legacy-2026-12-08.tar.gz` | Lưu dự phòng |
 
