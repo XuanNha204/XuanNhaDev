@@ -341,8 +341,8 @@ export async function startParticles(host: HTMLElement, onReady: () => void): Pr
       layout.s = Math.min(1, (visH * 0.82) / 2.9);
     } else {
       layout.x = 0;
-      layout.y = visH * 0.1;
-      layout.s = Math.min(1, (visW * 0.86) / 2.6, (visH * 0.55) / 2.9);
+      layout.y = visH * 0.12;
+      layout.s = Math.min(1, (visW * 0.84) / 2.6, (visH * 0.5) / 2.9);
     }
     mat.uniforms.uScale!.value = (h * renderer.getPixelRatio()) / (2 * Math.tan((fov * Math.PI) / 360));
   };

@@ -120,7 +120,7 @@ export default function Experience() {
             if (!span) return;
             const segStart = i / 3;
             const fill = clamp((p - segStart) * 3, 0, 1);
-            span.style.transform = `scaleY(${fill.toFixed(3)})`;
+            span.style.setProperty("--fill", fill.toFixed(3));
             step.classList.toggle("is-active", fill > 0.02 && fill < 0.99);
           });
         };

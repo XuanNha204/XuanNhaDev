@@ -376,7 +376,8 @@ button:focus-visible {
 }
 
 .morph-words {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 3;
   width: 100%;
   max-width: 1440px;
@@ -433,7 +434,7 @@ html:not(.has-motion) .morph-word.w0 {
   height: 100%;
   background: rgba(245, 245, 247, 0.9);
   transform-origin: top;
-  transform: scaleY(0);
+  transform: scaleY(var(--fill, 0));
 }
 
 /* ==========================================================================
@@ -636,35 +637,48 @@ html:not(.has-motion) .morph-word.w0 {
 }
 
 /* ==========================================================================
-   MOBILE REFINEMENTS
+   MOBILE & PORTRAIT REFINEMENTS (đồng bộ mốc aspect < 1.05 của particles.ts)
    ========================================================================== */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-aspect-ratio: 21/20) {
   .morph-static {
     justify-content: center;
     padding-right: 0;
     align-items: flex-start;
-    padding-top: 12svh;
+    padding-top: 13svh;
   }
 
   .morph-static img {
-    height: min(52svh, 420px);
+    height: min(48svh, 400px);
   }
 
   .morph-word {
     top: auto;
-    bottom: 11svh;
+    bottom: clamp(56px, 11svh, 96px);
     margin: 0;
-    left: 20px;
-    right: 20px;
+    left: 24px;
+    right: 24px;
+    text-align: center;
+    font-size: clamp(42px, 12vw, 68px);
   }
 
   .morph-steps {
-    right: 14px;
-    gap: 8px;
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: clamp(22px, 4svh, 34px);
+    transform: translateX(-50%);
+    flex-direction: row;
+    gap: 10px;
   }
 
   .morph-steps li {
-    height: 24px;
+    width: 34px;
+    height: 2px;
+  }
+
+  .morph-steps li span {
+    transform-origin: left;
+    transform: scaleX(var(--fill, 0));
   }
 }
 
@@ -706,6 +720,8 @@ html:not(.has-motion) .morph-word.w0 {
   }
 
   .morph-words {
+    position: relative;
+    inset: auto;
     display: flex;
     flex-wrap: wrap;
     gap: 12px 28px;
