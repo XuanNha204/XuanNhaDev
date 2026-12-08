@@ -12,6 +12,9 @@
   "scripts": {
     "dev:info": "npm run dev --workspace @xuannhadev/info",
     "build:info": "npm run build --workspace @xuannhadev/info",
+    "dev:blog": "npm run dev --workspace @xuannhadev/blog",
+    "build:blog": "npm run build --workspace @xuannhadev/blog",
+    "start:blog": "npm run start --workspace @xuannhadev/blog",
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
   }

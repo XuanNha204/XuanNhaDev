@@ -1,0 +1,72 @@
+---
+title: "Mình dựng website bằng AI từ A–Z trên VPS Ubuntu + Cloudflare Free thế nào?"
+description: "Case study thực tế kiến trúc xuannhadev.com và info.xuannhadev.com: Next.js, MDX trong Git, Firebase Spark miễn phí và 4 lớp bảo mật không tốn phí."
+category: "huong-dan"
+format: "huong-dan"
+status: "published"
+publishedAt: "2026-12-08"
+updatedAt: "2026-12-08"
+tags: ["vps", "nextjs", "cloudflare", "firebase", "ai-coding"]
+featured: true
+hasAffiliate: true
+leadMagnet: "vps-cloudflare-checklist"
+waitlistProduct: "mini-crm-zalo"
+quickAnswer: "Tách trang giới thiệu tĩnh (HTML export) khỏi blog Next.js + MDX trong Git; dùng Firebase Spark miễn phí chỉ cho dữ liệu động qua Admin SDK phía server và chặn toàn bộ truy cập thẳng vào VPS bằng Cloudflare mTLS + ufw."
+proof:
+  testedAt: "08/12/2026"
+  environment: "Ubuntu 26.04 LTS · 4 vCPU · 7.8 GB RAM · Nginx 1.28 · Node 24 · Cloudflare Free"
+---
+
+<QuickVerdict
+  summary="Kiến trúc này giúp một người dùng AI lập trình vẫn vận hành gọn cả trang giới thiệu nghệ thuật lẫn blog SEO kiếm tiền affiliate với chi phí hạ tầng gần như tối thiểu."
+  bestFor="Dev cá nhân, sinh viên IT, solo builder muốn tự kiểm soát VPS và giữ chi phí cloud ở mức 0đ."
+  avoidIf="Bạn không muốn chạm vào dòng lệnh Linux hoặc chỉ cần đăng bài nhanh không cần tùy biến sâu."
+/>
+
+## Tại sao không dùng React thuần (SPA) và không lưu bài viết vào Firebase?
+
+Khi bắt đầu dựng lại `xuannhadev.com`, lựa chọn đầu tiên thường thấy là làm một trang React SPA (Vite) rồi lưu toàn bộ bài viết vào Firestore. Nhưng với mục tiêu kéo traffic từ Google và giữ chi phí miễn phí, cách đó vướng 3 điểm lớn:
+
+1. **SEO yếu với SPA thuần:** Google vẫn phải chạy JavaScript để đọc nội dung, thời gian hiển thị chậm hơn trên điện thoại. Chuyển sang **Next.js** (vẫn là React và Node.js) giúp xuất HTML đầy đủ ngay từ đầu.
+2. **Đốt hạn mức đọc Firestore:** Gói Firebase Spark miễn phí giới hạn **50.000 lượt đọc/ngày**. Nếu mỗi người mở 1 bài đều đọc Firestore, chỉ cần một bài lên xu hướng là có nguy cơ chạm trần. Lưu bài dưới dạng **file MDX trong Git** vừa tải cực nhanh, vừa có lịch sử phiên bản, lại tốn **0 lượt đọc DB**.
+3. **Cloudflare WAF không bảo vệ được truy cập trực tiếp vào Firestore:** Vì vậy toàn bộ `firestore.rules` được khóa cứng `allow read, write: if false;` từ trình duyệt. Chỉ server Next.js (đứng sau Cloudflare) mới được ghi/đọc qua **Firebase Admin SDK**.
+
+<ProofBox
+  testedAt="08/12/2026"
+  environment="VPS Ubuntu 26.04 LTS · Nginx 1.28.3 · Node.js v24.19 · Cloudflare Free"
+  metrics={[
+    { label: "Lighthouse Mobile (info)", value: "SEO 100 · A11y 100 · BP 100" },
+    { label: "Chi phí Cloudflare + Firebase", value: "0đ / tháng" },
+    { label: "Chặn dò /.env ở WAF", value: "HTTP 403 tại Edge" },
+    { label: "Truy cập thẳng IP VPS", value: "Drop bởi ufw + mTLS" }
+  ]}
+/>
+
+## Cấu trúc 2 tên miền trong một monorepo
+
+Thay vì nhồi mọi thứ vào một chỗ, dự án được tách thành 2 ứng dụng riêng trong cùng một repo `npm workspaces`:
+
+- `info.xuannhadev.com` (`apps/info`): trang giới thiệu cá nhân thuần tĩnh (`output: 'export'`), tập trung nghệ thuật và hiệu ứng WebGL, Nginx phục vụ trực tiếp không tốn RAM Node.js.
+- `xuannhadev.com` (`apps/blog`): blog chuyên sâu chia sẻ kinh nghiệm VPS, AI lập trình, công cụ dev, tích hợp cổng `/go/[slug]` đo nguồn chuyển đổi và trang quản trị ẩn.
+
+<AffiliateCard slug="cloudflare-free" placement="mid-article" />
+
+## Quy trình triển khai an toàn trên VPS
+
+Điểm quan trọng nhất khi chạy VPS riêng không phải là cài được web, mà là **không để người ngoài vượt qua Cloudflare đánh thẳng vào IP gốc**:
+
+```nginx
+ssl_certificate /etc/ssl/cloudflare/xuannhadev.com.pem;
+ssl_certificate_key /etc/ssl/cloudflare/xuannhadev.com.key;
+ssl_client_certificate /etc/ssl/cloudflare/authenticated_origin_pull_ca.pem;
+ssl_verify_client on;
+```
+
+Kết hợp thêm `ufw` chỉ mở cổng `80/443` cho dải IP chính thức của Cloudflare và bật `fail2ban` cho SSH — chỉ vài phút sau khi bật `fail2ban`, VPS đã tự chặn ngay 7 IP đang dò mật khẩu tự động.
+
+<AffiliateCard slug="firebase-spark" placement="bottom-article" />
+
+## Bài học rút ra
+
+- Đừng vội viết SaaS trước khi có người đọc thật. Xây blog chia sẻ thứ mình thực sự làm giúp kiểm chứng nhu cầu gần như không tốn tiền quảng cáo.
+- Luôn tách rõ dữ liệu tĩnh (MDX + cache CDN) và dữ liệu động (Firestore qua Admin SDK + cache RAM) ngay từ ngày đầu để sau này đón nhiều người dùng mà không phải đập đi xây lại.

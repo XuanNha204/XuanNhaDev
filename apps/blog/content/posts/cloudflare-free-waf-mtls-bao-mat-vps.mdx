@@ -1,0 +1,73 @@
+---
+title: "Cloudflare miễn phí: cấu hình WAF, Origin Cert 15 năm và khóa IP VPS Ubuntu"
+description: "Hướng dẫn từng bước tận dụng tối đa gói Cloudflare Free để bảo vệ VPS Nginx: tắt DNSSEC an toàn, SSL Full (strict), Authenticated Origin Pulls (mTLS) và WAF."
+category: "vps-hosting"
+format: "huong-dan"
+status: "published"
+publishedAt: "2026-12-08"
+updatedAt: "2026-12-08"
+tags: ["cloudflare", "waf", "nginx", "bao-mat", "vps"]
+featured: true
+hasAffiliate: true
+leadMagnet: "vps-cloudflare-checklist"
+quickAnswer: "Tắt DNSSEC trước khi đổi Nameserver sang Cloudflare, cài Origin CA Certificate 15 năm kèm chế độ Full (strict), bật Authenticated Origin Pulls (mTLS) trên Nginx và khóa ufw chỉ nhận IP Cloudflare trên cổng 80/443."
+proof:
+  testedAt: "08/12/2026"
+  environment: "Ubuntu 26.04 LTS · Nginx 1.28.3 · Cloudflare Free Zone"
+---
+
+<QuickVerdict
+  summary="Chỉ với gói Cloudflare Free (0đ), bạn có thể dựng phòng thủ 3 lớp ngăn bot dò lỗ hổng, chặn bypass IP gốc và mã hóa đầu-cuối mà không cần gia hạn chứng chỉ Let's Encrypt mỗi 90 ngày."
+  bestFor="Chủ website, blog, SaaS nhỏ chạy trên VPS Nginx muốn bảo mật bài bản với chi phí 0đ."
+  avoidIf="Dịch vụ của bạn cần chạy giao thức TCP/UDP không phải HTTP/HTTPS qua cùng hostname proxied."
+/>
+
+## Bước 1: Kiểm tra DNSSEC trước khi đổi Nameserver
+
+Lỗi phổ biến nhất khi chuyển tên miền từ nhà đăng ký Việt Nam sang Cloudflare là **quên tắt DNSSEC**. Nếu bản ghi `DS` cũ vẫn còn mà bạn đổi Nameserver sang Cloudflare, trình phân giải DNS sẽ coi chữ ký không hợp lệ và website **không thể truy cập được**.
+
+Kiểm tra nhanh từ máy tính:
+
+```powershell
+Resolve-DnsName xuannhadev.com -Type DS -Server 8.8.8.8 -DnsOnly
+```
+
+Nếu thấy trả về bản ghi `DS`, hãy tắt DNSSEC ở nhà đăng ký tên miền trước rồi mới lưu 2 Nameserver của Cloudflare.
+
+## Bước 2: Cài Cloudflare Origin CA Certificate (hạn 15 năm)
+
+Thay vì phụ thuộc Certbot gia hạn mỗi 3 tháng, bạn có thể tạo chứng chỉ **Origin CA ECC** miễn phí có thời hạn tới 15 năm cho cả `domain.com` và `*.domain.com`. Chứng chỉ này chỉ được Cloudflare tin cậy khi bạn bật Proxy (đám mây cam) và chọn **SSL/TLS → Full (strict)**.
+
+## Bước 3: Bật Authenticated Origin Pulls (mTLS)
+
+Để chắc chắn Nginx chỉ trả lời đúng máy chủ Cloudflare, bật **Authenticated Origin Pulls** trên Cloudflare, tải chứng chỉ CA của Cloudflare về `/etc/ssl/cloudflare/authenticated_origin_pull_ca.pem` và thêm 2 dòng vào block `server` cổng 443:
+
+```nginx
+ssl_client_certificate /etc/ssl/cloudflare/authenticated_origin_pull_ca.pem;
+ssl_verify_client on;
+```
+
+Lúc này, nếu ai đó cố gọi thẳng `https://<IP-VPS>` kèm header `Host`, Nginx sẽ lập tức trả về `400 Bad Request`.
+
+## Bước 4: Khóa tường lửa `ufw` chỉ cho IP Cloudflare vào cổng 80/443
+
+Thêm toàn bộ dải IPv4 và IPv6 công bố tại `cloudflare.com/ips-v4` và `ips-v6` vào `ufw` trước, **sau đó mới xóa** luật `Nginx Full` mở từ mọi nơi:
+
+```bash
+for ip in $(curl -fsSL https://www.cloudflare.com/ips-v4) $(curl -fsSL https://www.cloudflare.com/ips-v6); do
+  ufw allow from "$ip" to any port 80,443 proto tcp comment 'Cloudflare'
+done
+ufw delete allow 'Nginx Full'
+ufw reload
+```
+
+> Lưu ý: luôn giữ nguyên luật `OpenSSH` (cổng 22) và cài `fail2ban` trước khi áp dụng để tránh tự khóa mình khỏi máy chủ.
+
+<AffiliateCard slug="cloudflare-free" placement="bottom-article" />
+
+## Bước 5: Tận dụng 5 Custom Rules và 1 Rate Limiting Rule miễn phí
+
+Trên gói Free, hãy gom các mẫu dò quét phổ biến vào 1 Custom Rule:
+- Chặn đường dẫn chứa `/.env`, `/.git`, `/wp-`, `phpmyadmin`, `/cgi-bin`, `/admin` hoặc kết thúc bằng `.php`.
+- Chặn các HTTP method bất thường (`TRACE`, `TRACK`, `CONNECT`, `PROPFIND`).
+- Dùng 1 Rate Limiting Rule duy nhất bảo vệ `/api/*` và `/go/*` (ví dụ 20 request / 10 giây / IP).

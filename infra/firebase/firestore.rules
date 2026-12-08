@@ -1,0 +1,43 @@
+rules_version = '2';
+
+// ============================================================================
+// Cloud Firestore Security Rules — xuannhadev.com
+// ============================================================================
+//
+// Architecture & Access Model (Server-Only / Admin SDK Exclusive):
+// - ALL Firestore reads and writes are executed exclusively by Next.js
+//   server-side API routes via the Firebase Admin SDK (which bypasses client
+//   security rules) behind Cloudflare WAF, rate limiting, and Nginx mTLS.
+// - Client browsers NEVER read from or write to Firestore directly.
+//   Firebase Client Auth is used solely to sign in and obtain a short-lived
+//   ID token, which is exchanged server-side for an HttpOnly session cookie.
+//
+// Managed Collections (all server-owned; zero direct client access):
+// - users              (admin/user records, PII — server-only)
+// - affiliate_links    (affiliate redirect targets & metadata — server-only)
+// - click_events       (affiliate click telemetry — server-only)
+// - stats_daily        (aggregated daily metrics — server-only)
+// - subscribers        (newsletter subscribers, PII — server-only)
+// - waitlist_entries   (product waitlist signups, PII — server-only)
+// - contact_messages   (contact form submissions, PII — server-only)
+// - post_feedback      (article feedback & ratings — server-only)
+// - audit_logs         (immutable admin audit trail — server-only)
+//
+// Security Policy:
+// - Explicit global default-deny across every document and subcollection.
+// - If direct client Firestore access is ever introduced in the future,
+//   replace this catch-all only with collection-specific rules enforcing
+//   authentication, RBAC via trusted custom claims, strict schema/size
+//   validators on both create and update, immutable fields, and PII isolation.
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Deny all direct client reads and writes (including authenticated users).
+    // All legitimate data access goes through Firebase Admin SDK API routes
+    // behind Cloudflare WAF.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
